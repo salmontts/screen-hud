@@ -1,0 +1,56 @@
+[package]
+name = "screen-hud"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Screen-aware developer HUD: hotkey -> screenshot -> vision LLM -> streamed overlay"
+license = "MIT"
+repository = "https://github.com/salmontts/screen-hud"
+keywords = ["macos", "hud", "overlay", "vision-llm", "ollama"]
+
+[dependencies]
+# UI / window
+eframe = { version = "0.38", default-features = false, features = ["default_fonts", "glow", "wayland", "x11"] }
+egui = "0.38"
+raw-window-handle = "0.6"
+
+# Input
+global-hotkey = "0.11"
+
+# Capture + encoding (xcap 0.10 is built on image 0.25 -> types line up)
+xcap = "0.10"
+image = { version = "0.25", default-features = false, features = ["jpeg"] }
+base64 = "0.23"
+
+# Async + HTTP + SSE
+tokio = { version = "1.54", features = ["rt-multi-thread", "macros", "sync", "time"] }
+# native-tls = Security.framework on macOS (no aws-lc / cmake in the build)
+reqwest = { version = "0.13", default-features = false, features = ["json", "stream", "native-tls", "http2", "charset", "system-proxy"] }
+eventsource-stream = "0.2"
+futures-util = "0.3"
+
+# Config / errors
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "1"
+anyhow = "1"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+# Same winit eframe 0.38 uses -> needed for the macOS EventLoopBuilder extensions
+winit = "0.30"
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", features = ["NSGeometry"] }
+objc2-app-kit = { version = "0.3", features = [
+    "NSApplication",
+    "NSColor",
+    "NSGraphics",
+    "NSResponder",
+    "NSScreen",
+    "NSView",
+    "NSWindow",
+] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

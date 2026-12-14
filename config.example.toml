@@ -1,0 +1,48 @@
+# screen-hud config — copy to config.toml and edit:  cp config.example.toml config.toml
+# Lookup order: $SCREEN_HUD_CONFIG -> ./config.toml -> ~/.config/screen-hud/config.toml
+
+[llm]
+# Any OpenAI-compatible /chat/completions endpoint.
+# Ollama:  http://localhost:11434/v1   (vision model, e.g. "qwen2.5vl:7b", "gemma3:12b", "llama3.2-vision")
+# OpenAI:  https://api.openai.com/v1   (e.g. "gpt-4o-mini")
+base_url = "http://localhost:11434/v1"
+model = "qwen2.5vl:7b"
+# Leave empty for Ollama. Or keep it out of the file and use api_key_env.
+api_key = ""
+api_key_env = "OPENAI_API_KEY"
+# Upper bound only. Thinking models spend these on reasoning too — keep it generous.
+max_tokens = 700
+temperature = 0.2
+request_timeout_secs = 120
+system_prompt = """
+You are a terse senior engineer looking over the user's shoulder.
+You get a screenshot of their screen. Identify what they're most likely stuck on
+(stack trace, error, dense doc section, diagram) and explain it.
+Rules: max ~150 words, lead with the answer, use short bullet points,
+quote exact identifiers/line numbers from the screen, suggest the concrete fix if there is one.
+"""
+user_prompt = "Explain what's on my screen."
+# Thinking models (qwen3.x, etc.): sent as `reasoning_effort`. "low" keeps latency sane,
+# "none" disables thinking where supported. Remove the line for non-thinking models.
+# reasoning_effort = "low"
+
+[capture]
+# Long edge in px after downscale. 1024-1568 is the sweet spot for vision models.
+max_edge = 1440
+jpeg_quality = 80
+# Fade the HUD to alpha 0 during capture. Not needed with the current backend
+# (it honors sharingType = none); keep it if you switch to ScreenCaptureKit.
+hide_hud_during_capture = false
+
+[hotkeys]
+# global-hotkey format: modifiers (shift, control, alt, super) + key code (KeyE, Space, Digit1, F5...)
+capture = "control+alt+KeyE"
+toggle = "control+alt+KeyH"
+clear = "control+alt+KeyC"
+
+[hud]
+width = 460.0
+height = 560.0
+margin = 16.0       # distance from the top-right corner of the visible screen area
+opacity = 0.88      # background panel alpha (text stays fully opaque)
+font_size = 14.0
